@@ -12,7 +12,7 @@ public class UdpVectorClient {
     System.out.println("Enter your id (1 to 4): ");
     Scanner idInput = new Scanner(System.in);
     int id = idInput.nextInt(); // Read the user ID
-    
+
     // Prepare a client socket with a dynamically assigned port
     DatagramSocket clientSocket = new DatagramSocket(); // OS assigns the port
     InetAddress ipAddress = InetAddress.getByName("localhost"); // Server's IP address
@@ -29,11 +29,15 @@ public class UdpVectorClient {
 
     // TODO: This should not be counted as a message event, so the clock should not tick
 
-    String joinMessage = "message:timestamp:id";
+    String joinMessage = "Client " + id + " has joined:" + vcl.showClock() + ":" + id;
+    byte[] sendData = joinMessage.getBytes();
 
     //TODO: Send an initial "join" message to notify the other clients that a new one has connected
+    DatagramPacket sendPacket = new DatagramPacket(sendData, sendData.length, ipAddress, port);
 
-   // TODO: Send the packet to the server
+
+    // TODO: Send the packet to the server
+    clientSocket.send(sendPacket);
 
     // Prompt the user to start entering messages
     System.out.println("[" + id + "] Enter any message:");
@@ -49,15 +53,23 @@ public class UdpVectorClient {
           receiverThread.interrupt(); // Stop the receiver thread
           System.exit(0); // Exit the program
         }
-        
+
         // TODO: Increment the vector clock for the client's process
         // The clock should NOT tick if the message to send is "history" (for Task 2.2)
-        
+        if (!messageBody.equalsIgnoreCase("history")) {
+          vcl.tick(id - 1);
+        }
+
         // TODO: Prepare the message with the updated vector clock and client ID and send it to the server
-        String responseMessage = "message:timestamp:id";
+        String responseMessage = messageBody + ":" + vcl.showClock() + ":" + id;
+        sendData = responseMessage.getBytes();
+        sendPacket = new DatagramPacket(sendData, sendData.length, ipAddress, port);
+        clientSocket.send(sendPacket);
         System.out.println("Sent message: " + responseMessage);
         System.out.println("Current clock: " + vcl.showClock());
       }
     }
   }
 }
+
+

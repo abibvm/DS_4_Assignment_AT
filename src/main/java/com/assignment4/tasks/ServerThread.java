@@ -20,7 +20,7 @@ public class ServerThread implements Runnable {
 
   // Logger for logging information and errors
   private static final Logger LOGGER = Logger.getLogger(ServerThread.class.getCanonicalName());
-  
+
   // Thread pool for handling tasks concurrently, with a fixed pool size of 4 threads corresponding to the maximum of 4 clients
   private static final ExecutorService executor = Executors.newFixedThreadPool(4);
 
@@ -34,10 +34,10 @@ public class ServerThread implements Runnable {
 
   // Constructor to initialize the ServerThread with necessary parameters
   public ServerThread(
-      DatagramSocket serverSocket,
-      DatagramPacket receivePacket,
-      InetAddress clientIP,
-      int clientPort) {
+          DatagramSocket serverSocket,
+          DatagramPacket receivePacket,
+          InetAddress clientIP,
+          int clientPort) {
     this.socket = serverSocket;
     this.receivePacket = receivePacket;
     this.clientIP = clientIP;
@@ -47,10 +47,10 @@ public class ServerThread implements Runnable {
   @Override
   public void run() {
     String responseMessage = null;
-    
+
     // Convert received packet data to a string and trim whitespace
     String messageFromClient =
-        (new String(receivePacket.getData(), 0, receivePacket.getLength())).trim();
+            (new String(receivePacket.getData(), 0, receivePacket.getLength())).trim();
 
     if (!messageFromClient.isEmpty()) {
       // Split the received message into parts using ":" as a delimiter
@@ -83,7 +83,7 @@ public class ServerThread implements Runnable {
 
                   // Create and send the packet to the target client
                   DatagramPacket sendPacket =
-                      new DatagramPacket(sendData, sendData.length, client.getAddress(), client.getPort());
+                          new DatagramPacket(sendData, sendData.length, client.getAddress(), client.getPort());
                   socket.send(sendPacket);
                 } catch (IOException | InterruptedException e) {
                   e.printStackTrace(); // Print stack trace for exceptions
@@ -111,21 +111,21 @@ public class ServerThread implements Runnable {
   // Method to send the history for Task 2.2 
   private void sendScrambledHistory() {
     List<String> scrambledHistory =
-        new ArrayList<>(
-            Arrays.asList(
-                "A:[1, 0, 0, 0]:1",
-                "B:[1, 1, 0, 0]:2",
-                "D:[2, 1, 1, 0]:1",
-                "C:[1, 1, 1, 0]:3",
-                "E:[2, 2, 1, 0]:2",
-                "F:[3, 2, 1, 0]:1"));
+            new ArrayList<>(
+                    Arrays.asList(
+                            "A:[1, 0, 0, 0]:1",
+                            "B:[1, 1, 0, 0]:2",
+                            "D:[2, 1, 1, 0]:1",
+                            "C:[1, 1, 1, 0]:3",
+                            "E:[2, 2, 1, 0]:2",
+                            "F:[3, 2, 1, 0]:1"));
 
     for (String message : scrambledHistory) {
       try {
         // Convert the message to bytes and send it to the client
         sendData = message.getBytes();
         DatagramPacket sendPacket =
-            new DatagramPacket(sendData, sendData.length, clientIP, clientPort);
+                new DatagramPacket(sendData, sendData.length, clientIP, clientPort);
         socket.send(sendPacket);
         Thread.sleep(200); // Short delay between sending each message
       } catch (IOException | InterruptedException e) {
